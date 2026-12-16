@@ -1,0 +1,20 @@
+# Python sanal ortamı
+venv/
+
+# Python'un otomatik oluşturduğu önbellek dosyaları
+__pycache__/
+*.pyc
+
+# Gizli bilgiler (şifreler, API anahtarları) - ASLA GitHub'a gitmemeli
+.env
+
+# Log dosyaları
+*.log
+
+# Angular (ileride)
+node_modules/
+dist/
+
+# Editör ve işletim sistemi dosyaları
+.vscode/
+Thumbs.db
