@@ -1,0 +1,63 @@
+# CyberShield lab: a small, isolated virtual company network
+name: cybershield-lab
+
+services:
+  # The company's intranet server (target of the attacks)
+  company-server:
+    build: ./company-server
+    container_name: company-server
+    environment:
+      LOG_FILE: /logs/auth.log
+    volumes:
+      - ./logs:/logs              # share the log folder with the host
+    ports:
+      - "8000:8000"               # host:container -> reach Swagger from the browser
+    networks:
+      cybershield-net:
+        ipv4_address: 172.28.0.10
+
+  # Client 1: a normal employee
+  client-1:
+    build: ./clients
+    container_name: client-1
+    environment:
+      CLIENT_ROLE: normal
+      SERVER_URL: http://company-server:8000
+    depends_on:
+      - company-server
+    networks:
+      cybershield-net:
+        ipv4_address: 172.28.0.11
+
+  # Client 2: normal web browsing
+  client-2:
+    build: ./clients
+    container_name: client-2
+    environment:
+      CLIENT_ROLE: web
+      SERVER_URL: http://company-server:8000
+    depends_on:
+      - company-server
+    networks:
+      cybershield-net:
+        ipv4_address: 172.28.0.12
+
+  # Client 3: brute-force attacker (lab use only!)
+  client-3:
+    build: ./clients
+    container_name: client-3
+    environment:
+      CLIENT_ROLE: attacker
+      SERVER_URL: http://company-server:8000
+    depends_on:
+      - company-server
+    networks:
+      cybershield-net:
+        ipv4_address: 172.28.0.13
+
+networks:
+  cybershield-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24

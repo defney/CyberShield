@@ -16,7 +16,7 @@ reporting**. It does not block attacks.
 
 | Feature | Description | Status |
 |---|---|---|
-| Lab network | Virtual company network with clients and a server | 🟡 In progress |
+| Lab network | Virtual company network with clients and a server | ✅ Done |
 | Auth logging | Every login attempt is logged as JSON | ✅ Done |
 | Monitoring | Which device connects to which IP and port | ⏳ Planned |
 | Threat detection | Brute force, port scans, traffic anomalies | ⏳ Planned |
@@ -55,15 +55,32 @@ CyberShield/
 
 ## 🚀 Getting started
 
-### Run the lab server locally
+### Run the lab network with Docker (recommended)
+
+Requirements: [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 
 ```bash
-cd lab/company-server
-pip install -r requirements.txt
-uvicorn app:app --reload --port 8000
+cd lab
+docker compose up --build
 ```
 
-Open http://127.0.0.1:8000/docs to try the API.
+This starts an isolated virtual company network (`172.28.0.0/24`):
+
+| Container | IP | Role |
+|---|---|---|
+| company-server | 172.28.0.10 | Intranet server with JSON auth logging |
+| client-1 | 172.28.0.11 | Normal employee (periodic logins) |
+| client-2 | 172.28.0.12 | Normal web browsing |
+| client-3 | 172.28.0.13 | Brute-force attacker (lab only) |
+
+Logs are written to `lab/logs/auth.log`.
+Swagger UI is available at http://127.0.0.1:8000/docs.
+
+Stop everything with:
+
+```bash
+docker compose down
+```
 
 ## ⚠️ Security notice
 
